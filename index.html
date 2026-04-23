@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>设计周会 · 4.24 | Lorena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* 高级暗黑质感体系 */
+    --bg-0: #050506;       /* 极深黑，增强对比度 */
+    --bg-1: #0e1014;       /* 次深 */
+    --bg-2: rgba(255, 255, 255, 0.06); /* 卡片底 - 提亮 */
+    --bg-3: rgba(255, 255, 255, 0.10); /* hover - 提亮 */
+    --line: rgba(255, 255, 255, 0.10); /* 描边提亮 */
+    --line-strong: rgba(255, 255, 255, 0.20);
+    --text-0: #ffffff;     /* 主文更亮 */
+    --text-1: #a1a3aa;     /* 次文柔和 */
+    --text-2: #5f6168;     /* 弱文更隐 */
+    --text-3: #2d2e33;     /* 极弱/描边数字 */
+    --accent: #ffffff;     /* 强调 = 纯白 */
+    --accent-soft: rgba(255,255,255,0.85);
+    /* 功能色（克制使用） */
+    --ok: #22c55e;
+    --warn: #d8c691;
+    --dev: #8a8d98;
+
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Heiti SC', sans-serif;
+    background: var(--bg-0);
+    color: var(--text-0);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: 0.01em;
+  }
+
+  /* ====== 背景 ====== */
+  .cosmos {
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,0.03), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(255,255,255,0.02), transparent 60%),
+      linear-gradient(180deg, #050506 0%, #090a0d 40%, #050506 100%);
+  }
+  .cosmos::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1.5px 1.5px at 80% 20%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1px 1px at 10% 60%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1.5px 1.5px at 30% 10%, rgba(255,255,255,0.2), transparent);
+    background-size: 1000px 1000px;
+    opacity: 0.25;
+    animation: drift 100s linear infinite;
+  }
+  @keyframes drift {
+    from { transform: translate(0, 0); }
+    to { transform: translate(-80px, -80px); }
+  }
+
+  /* ====== 整页滚动容器 ====== */
+  .pager {
+    height: 100vh;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .pager::-webkit-scrollbar { display: none; }
+
+  .page {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    padding: 88px 64px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-inner {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+
+  /* ====== 顶栏 ====== */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    backdrop-filter: blur(16px);
+    background: rgba(8, 9, 11, 0.7);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500; font-size: 14px; letter-spacing: 2px;
+    color: var(--text-0);
+  }
+  .nav-brand span { color: var(--text-2); margin-left: 12px; font-weight: 400; letter-spacing: 1px; }
+  .nav-links { display: flex; gap: 2px; }
+  .nav-links a {
+    color: var(--text-1);
+    text-decoration: none;
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: var(--radius-sm);
+    transition: all .25s;
+    cursor: pointer;
+    position: relative;
+  }
+  .nav-links a:hover { color: var(--text-0); background: rgba(255,255,255,0.04); }
+  .nav-links a.active { color: var(--text-0); }
+  .nav-links a.active::after {
+    content: ''; position: absolute; left: 14px; right: 14px; bottom: 2px;
+    height: 1px; background: var(--text-0);
+  }
+
+  /* ====== 右侧分页圆点 ====== */
+  .pagination {
+    position: fixed; right: 30px; top: 50%; transform: translateY(-50%);
+    z-index: 50;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .pagination .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all .3s;
+    position: relative;
+  }
+  .pagination .dot::after {
+    content: attr(data-label);
+    position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+    font-size: 10px; color: var(--text-1);
+    white-space: nowrap; letter-spacing: 2px;
+    font-family: 'Space Grotesk', sans-serif;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s;
+  }
+  .pagination .dot:hover::after { opacity: 1; }
+  .pagination .dot.active {
+    background: var(--text-0);
+    transform: scale(1.6);
+  }
+
+  /* ====== 底部翻页提示 ====== */
+  .hint {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 50;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--text-2);
+    padding: 8px 16px;
+    background: rgba(8, 9, 11, 0.5);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+  }
+  .hint .num { color: var(--text-0); font-weight: 500; }
+
+  /* ====== 章节标题通用 ====== */
+  .sec-head { margin-bottom: 36px; }
+  .sec-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px; color: var(--text-2); letter-spacing: 6px;
+    margin-bottom: 12px; font-weight: 500;
+  }
+  .sec-title {
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 52px; font-weight: 500;
+    color: var(--text-0);
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+    line-height: 1.1;
+  }
+  .sec-divider {
+    width: 60px; height: 1px;
+    background: rgba(255,255,255,0.15);
+    margin-top: 24px;
+  }
+
+  /* ====== PAGE 1 · 封面 ====== */
+  .cover-page { text-align: center; align-items: center; }
+  .cover-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px; letter-spacing: 8px;
+    color: var(--text-2);
+    margin-bottom: 32px;
+  }
+  .cover-title {
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: clamp(72px, 11vw, 170px);
+    font-weight: 600;
+    color: var(--text-0);
+    letter-spacing: 0.05em; line-height: 1.15;
+    background: linear-gradient(180deg, #ffffff 0%, #a1a3aa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cover-date {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px; color: var(--text-1);
+    margin-top: 24px; letter-spacing: 8px;
+    font-weight: 400;
+  }
+  .cover-sub {
+    margin-top: 48px;
+    color: var(--text-1);
+    font-size: 16px; font-weight: 300;
+    max-width: 680px; margin-left: auto; margin-right: auto;
+    letter-spacing: 1px;
+  }
+  .cover-sub strong { color: var(--text-0); font-weight: 400; }
+  .cover-sub .sep { color: var(--text-3); margin: 0 16px; }
+  .cover-stats {
+    margin-top: 60px;
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+  }
+  .stat-pill {
+    padding: 16px 32px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    display: flex; align-items: baseline; gap: 12px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  }
+  .stat-pill strong {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    color: var(--text-0);
+    font-weight: 500;
+  }
+  .stat-pill span { font-size: 13px; color: var(--text-1); letter-spacing: 2px; text-transform: uppercase; }
+
+  /* ====== PAGE 2 · 项目矩阵 ====== */
+  .matrix {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .matrix-card {
+    background: var(--bg-2);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 28px 24px;
+    position: relative;
+    transition: all .4s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+  }
+  .matrix-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    border-color: var(--line-strong);
+    background: var(--bg-3);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+  }
+  .matrix-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px; color: var(--text-2); letter-spacing: 4px;
+    margin-bottom: 16px; font-weight: 500;
+  }
+  .matrix-name {
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 20px; font-weight: 500;
+    color: var(--text-0);
+    margin-bottom: 12px; line-height: 1.3;
+  }
+  .matrix-meta {
+    font-size: 12px; color: var(--text-1);
+    display: flex; flex-direction: column; gap: 4px;
+    margin-bottom: 20px; font-weight: 300;
+  }
+  .status-dot {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 500; letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line);
+    color: var(--text-0);
+  }
+  .status-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .status-live::before { background: #22c55e; box-shadow: 0 0 8px #22c55e, 0 0 16px rgba(34,197,94,0.4); }
+  .status-final::before { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+  .status-dev::before { background: var(--dev); }
+
+  /* ====== PAGE 3 · 会员周报 Hero ====== */
+  .weekly-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .weekly-left h3 {
+    font-size: 26px;
+    color: var(--text-0);
+    margin-bottom: 18px;
+    line-height: 1.3;
+    font-weight: 500;
+  }
+  .weekly-left p {
+    color: var(--text-1);
+    font-size: 14px;
+    margin-bottom: 20px;
+    line-height: 1.8;
+  }
+  .weekly-left strong { color: var(--text-0); font-weight: 500; }
+  .tag-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tag {
+    padding: 6px 14px; font-size: 11px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text-0);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    letter-spacing: 2px;
+    font-weight: 300;
+    backdrop-filter: blur(8px);
+  }
+  .gallery-item { position: relative; cursor: zoom-in; display: block; }
+  .gallery-item img {
+    width: 100%; height: auto; display: block;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    transition: all .5s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 8px 32px -8px rgba(0,0,0,0.4);
+  }
+  .gallery-item:hover img {
+    border-color: var(--line-strong);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px -12px rgba(0,0,0,0.6);
+  }
+
+  /* ====== PAGE 4 · 情绪板 ====== */
+  .mood-layout {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .mood-img {
+    cursor: zoom-in;
+    position: relative;
+  }
+  .mood-img img {
+    width: 100%;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    transition: all .5s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 12px 40px -10px rgba(0,0,0,0.5);
+  }
+  .mood-img:hover img { border-color: var(--line-strong); transform: translateY(-4px); box-shadow: 0 20px 50px -10px rgba(0,0,0,0.7); }
+  .mood-right h3 {
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 32px;
+    color: var(--text-0);
+    margin-bottom: 24px;
+    line-height: 1.2;
+    font-weight: 500;
+  }
+  .mood-formula {
+    background: var(--bg-2);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 32px;
+    margin-bottom: 28px;
+  }
+  .mood-formula .label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px; letter-spacing: 4px;
+    color: var(--text-2);
+    margin-bottom: 12px; font-weight: 500;
+  }
+  .mood-formula .expr {
+    font-size: 18px;
+    color: var(--text-0);
+    font-weight: 300;
+    line-height: 1.6; letter-spacing: 1px;
+  }
+  .mood-formula .expr em {
+    font-style: normal;
+    color: rgba(255,255,255,0.2);
+    font-weight: 300;
+    margin: 0 12px;
+  }
+  .mood-kw { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ====== PAGE 5 · 三决策 ====== */
+  .decisions {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .decision {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 36px 30px;
+    transition: all .3s;
+    min-height: 320px;
+    display: flex; flex-direction: column;
+  }
+  .decision:hover {
+    transform: translateY(-4px);
+    border-color: var(--line-strong);
+    background: var(--bg-3);
+  }
+  .decision-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 64px; font-weight: 400;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--text-3);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+  .decision-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px; letter-spacing: 3px;
+    color: var(--text-2);
+    margin-bottom: 10px;
+  }
+  .decision-title {
+    font-size: 20px; font-weight: 500;
+    color: var(--text-0);
+    margin-bottom: 14px;
+  }
+  .decision-text {
+    color: var(--text-1); font-size: 13px;
+    line-height: 1.8;
+  }
+  .decision-text strong { color: var(--text-0); font-weight: 500; }
+
+  /* ====== PAGE 6 · 运营活动总览（简化版 · 删除 4 活动页） ====== */
+  .ops-overview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .ops-summary h3 {
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 32px;
+    color: var(--text-0);
+    margin-bottom: 24px;
+    line-height: 1.2;
+    font-weight: 500;
+  }
+  .ops-summary p {
+    color: var(--text-1);
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 32px;
+    font-weight: 300;
+  }
+  .ops-summary strong { color: var(--text-0); font-weight: 500; }
+
+  .ops-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .ops-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 20px;
+    background: var(--bg-2);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .ops-item .ix {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    color: var(--text-2);
+    letter-spacing: 2px;
+    min-width: 28px;
+  }
+  .ops-item .nm { font-size: 15px; color: var(--text-0); font-weight: 500; }
+  .ops-item .kd { font-family: 'Space Grotesk', sans-serif; font-size: 10px; color: var(--text-2); letter-spacing: 2px; text-transform: uppercase; }
+
+  .ops-count {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .count-card {
+    padding: 24px;
+    background: var(--bg-2);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .count-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 40px;
+    color: var(--text-0);
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .count-label { font-size: 11px; color: var(--text-2); letter-spacing: 2px; }
+
+  /* ====== 活动详情页 ====== */
+  .activity-detail {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+  .activity-text-col {
+    display: flex; flex-direction: column; gap: 40px;
+  }
+  .activity-media-col {
+    display: flex; gap: 20px; align-items: flex-start; justify-content: center;
+  }
+  .activity-media-col .gallery-item { cursor: zoom-in; position: relative; }
+  .activity-media-col img {
+    border-radius: var(--radius-md); border: 1px solid var(--line);
+    transition: all .5s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 8px 32px -8px rgba(0,0,0,0.4);
+  }
+  .activity-media-col img.pc-mockup { width: 100%; max-width: 540px; }
+  .activity-media-col img.h5-mockup { width: 100%; max-width: 240px; border-radius: 16px; margin-top: 48px; }
+  .activity-media-col .gallery-item:hover img { border-color: var(--line-strong); transform: translateY(-4px); box-shadow: 0 16px 48px -12px rgba(0,0,0,0.6); }
+
+  .activity-text-col .activity-idx {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px; color: var(--text-2); letter-spacing: 5px;
+    margin-bottom: 16px; font-weight: 500;
+  }
+  .activity-detail-left h3 {
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 40px;
+    color: var(--text-0);
+    line-height: 1.2;
+    font-weight: 500;
+    margin-bottom: 16px;
+    letter-spacing: -0.5px;
+  }
+  .activity-detail-left .subtitle {
+    color: var(--text-1);
+    font-size: 15px;
+    margin-bottom: 28px;
+    line-height: 1.8;
+    font-weight: 300;
+  }
+  .activity-detail-left .status-row {
+    display: flex; gap: 10px; margin-bottom: 32px; align-items: center; flex-wrap: wrap;
+  }
+  .activity-detail-left .meta-line {
+    display: flex; gap: 24px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0;
+  }
+  .meta-line .meta-item {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .meta-line .meta-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px; color: var(--text-2); letter-spacing: 3px;
+  }
+  .meta-line .meta-val {
+    font-size: 13px; color: var(--text-0); font-weight: 500;
+  }
+  .activity-detail-right {
+    padding: 36px;
+    background: var(--bg-2);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  .highlight-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px; letter-spacing: 4px; color: var(--text-2);
+    margin-bottom: 12px; font-weight: 500;
+  }
+  .highlight-title {
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 24px; font-weight: 500; color: var(--text-0);
+    margin-bottom: 24px;
+  }
+  .highlight-list {
+    list-style: none; display: flex; flex-direction: column; gap: 16px;
+  }
+  .highlight-list li {
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-1); font-size: 14px; line-height: 1.8; font-weight: 300;
+  }
+  .highlight-list li::before {
+    content: ''; width: 8px; height: 1px; background: var(--text-2);
+    position: absolute; left: 0; top: 12px;
+  }
+  .highlight-list li strong { color: var(--text-0); font-weight: 500; }
+
+  /* ====== PAGE 7 · 无畏契约 ====== */
+  .valorant-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .valorant-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text-0);
+    font-size: 11px;
+    letter-spacing: 2px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    margin-bottom: 16px;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .valorant-left h3 { font-size: 26px; color: var(--text-0); margin-bottom: 14px; font-weight: 500; }
+  .valorant-left p {
+    color: var(--text-1); font-size: 13px;
+    line-height: 1.8; margin-bottom: 22px;
+  }
+  .valorant-left strong { color: var(--text-0); }
+  .valorant-points {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .v-point {
+    padding: 14px 18px;
+    background: var(--bg-2);
+    border-left: 2px solid var(--text-0);
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  .v-point-num {
+    font-family: 'Space Grotesk', sans-serif;
+    color: var(--text-0); font-size: 20px; font-weight: 500;
+  }
+  .v-point-title { color: var(--text-0); font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .v-point-text { color: var(--text-1); font-size: 12px; line-height: 1.6; }
+  .valorant-img { cursor: zoom-in; }
+  .valorant-img img {
+    width: 100%; border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    transition: all .5s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 12px 32px -10px rgba(0,0,0,0.5);
+  }
+  .valorant-img:hover img {
+    border-color: var(--line-strong);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 48px -12px rgba(0,0,0,0.7);
+  }
+
+  /* ====== PAGE 8 · 下周计划 ====== */
+  .next-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .next-col {
+    background: var(--bg-2);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    min-height: 340px;
+    display: flex;
+    flex-direction: column;
+    transition: all .4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .next-col:hover {
+    transform: translateY(-4px);
+    border-color: var(--line-strong);
+    background: var(--bg-3);
+  }
+  .next-col::before {
+    content: '';
+    position: absolute; top: 0; left: 0; width: 40%; height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.4), transparent);
+  }
+  .next-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px; letter-spacing: 4px; color: var(--text-2);
+    margin-bottom: 12px; font-weight: 500;
+  }
+  .next-col h3 { 
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 26px; color: var(--text-0); margin-bottom: 24px; font-weight: 500; 
+  }
+  .next-list { list-style: none; }
+  .next-list li {
+    padding: 16px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.06);
+    color: var(--text-1);
+    font-size: 14px; font-weight: 300;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .next-list li:last-child { border: none; }
+  .next-list li::before {
+    content: ''; width: 4px; height: 4px; background: var(--text-2); border-radius: 50%;
+    display: inline-block; margin-top: 10px; flex-shrink: 0;
+  }
+
+  /* ====== PAGE 9 · 结尾 ====== */
+  .thanks-page { text-align: center; align-items: center; justify-content: center; }
+  .thanks-big {
+    font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: clamp(88px, 13vw, 200px);
+    color: var(--text-0);
+    font-weight: 500;
+    letter-spacing: -2px;
+    line-height: 1;
+    background: linear-gradient(180deg, #ffffff 0%, #a1a3aa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .thanks-sub {
+    font-family: 'Space Grotesk', sans-serif;
+    color: var(--text-2); font-size: 14px; letter-spacing: 6px;
+    margin-top: 28px;
+  }
+  .thanks-meta {
+    margin-top: 48px; display: flex; gap: 40px; justify-content: center;
+  }
+  .thanks-meta-item { font-size: 11px; color: var(--text-2); letter-spacing: 2px; font-family: 'Space Grotesk', sans-serif; }
+  .thanks-meta-item strong { color: var(--text-0); display: block; font-size: 16px; margin-top: 6px; font-family: 'Noto Sans SC', sans-serif; font-weight: 500; letter-spacing: 1px; }
+
+  /* ====== Lightbox ====== */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(8, 9, 11, 0.96);
+    display: none; align-items: center; justify-content: center;
+    padding: 40px;
+    backdrop-filter: blur(10px);
+  }
+  .lightbox.active { display: flex; }
+  .lightbox img { max-width: 95%; max-height: 95vh; border-radius: 8px; }
+  .lightbox-close {
+    position: absolute; top: 30px; right: 30px;
+    width: 44px; height: 44px;
+    border: 1px solid var(--line-strong);
+    background: rgba(8,9,11,0.7);
+    color: var(--text-0);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all .2s;
+  }
+  .lightbox-close:hover { background: var(--text-0); color: var(--bg-0); }
+
+  /* ====== 响应式 ====== */
+  @media (max-width: 1100px) {
+    .matrix { grid-template-columns: repeat(3, 1fr); }
+    .decisions { grid-template-columns: 1fr; }
+    .weekly-layout, .mood-layout, .ops-overview, .valorant-layout { grid-template-columns: 1fr; gap: 24px; }
+    .next-grid { grid-template-columns: 1fr; }
+    .ops-count { grid-template-columns: repeat(3, 1fr); }
+    .page { padding: 80px 32px 40px; }
+  }
+  @media (max-width: 640px) {
+    .nav { padding: 12px 20px; }
+    .nav-links { display: none; }
+    .page { padding: 70px 20px 30px; }
+    .matrix { grid-template-columns: 1fr; }
+    .sec-title { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cosmos"></div>
+
+<!-- 顶栏 -->
+<nav class="nav">
+  <div class="nav-brand">LORENA · DESIGN <span>WEEKLY 04.24</span></div>
+  <div class="nav-links">
+    <a data-target="0" class="active">封面</a>
+    <a data-target="1">概览</a>
+    <a data-target="2">情绪板</a>
+    <a data-target="3">周报</a>
+    <a data-target="4">沉淀</a>
+    <a data-target="5">活动</a>
+    <a data-target="6">NGR</a>
+    <a data-target="7">红包</a>
+    <a data-target="8">PC首发</a>
+    <a data-target="9">联动上新</a>
+    <a data-target="10">三角洲</a>
+    <a data-target="11">无畏契约</a>
+    <a data-target="12">下周</a>
+  </div>
+</nav>
+
+<!-- 右侧页码 -->
+<div class="pagination" id="pagination"></div>
+
+<!-- 底部提示 -->
+<div class="hint"><span class="num" id="pg-cur">01</span> / <span id="pg-total">09</span> · 滚动翻页</div>
+
+<div class="pager" id="pager">
+
+  <!-- PAGE 1 · 封面 -->
+  <section class="page cover-page" data-label="COVER">
+    <div class="page-inner">
+      <div class="cover-logo">TENCENT START · DESIGN WEEKLY</div>
+      <h1 class="cover-title">设计周会</h1>
+      <div class="cover-date">2026 · 04 · 24</div>
+      <p class="cover-sub">
+        <strong>7 个活动</strong>
+        <span class="sep">·</span>
+        <strong>13 个界面</strong>
+        <span class="sep">·</span>
+        会员周报 / 端外运营 / 端内活动
+      </p>
+      <div class="cover-stats">
+        <div class="stat-pill"><strong>1</strong><span>会员周报</span></div>
+        <div class="stat-pill"><strong>5</strong><span>运营活动</span></div>
+        <div class="stat-pill"><strong>1</strong><span>端内活动</span></div>
+        <div class="stat-pill"><strong>双端</strong><span>PC + H5</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2 · 项目矩阵 -->
+  <section class="page" data-label="OVERVIEW">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">01 / OVERVIEW</div>
+        <h2 class="sec-title">本周概览</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div class="matrix">
+        <div class="matrix-card">
+          <div class="matrix-num">01</div>
+          <div class="matrix-name">START 云游周报</div>
+          <div class="matrix-meta"><span>会员周报 · 双端</span></div>
+          <span class="status-dot status-final">视觉定稿中</span>
+        </div>
+        <div class="matrix-card">
+          <div class="matrix-num">02</div>
+          <div class="matrix-name">NGR 倒计时活动</div>
+          <div class="matrix-meta"><span>端外运营 · 双端</span></div>
+          <span class="status-dot status-live">已上线</span>
+        </div>
+        <div class="matrix-card">
+          <div class="matrix-num">03</div>
+          <div class="matrix-name">开发红包活动</div>
+          <div class="matrix-meta"><span>端外运营 · 双端</span></div>
+          <span class="status-dot status-live">已上线</span>
+        </div>
+        <div class="matrix-card">
+          <div class="matrix-num">04</div>
+          <div class="matrix-name">PC 首发活动</div>
+          <div class="matrix-meta"><span>端外运营 · 双端</span></div>
+          <span class="status-dot status-live">已上线</span>
+        </div>
+        <div class="matrix-card">
+          <div class="matrix-num">05</div>
+          <div class="matrix-name">双端联动上新活动</div>
+          <div class="matrix-meta"><span>端外运营 · 双端</span></div>
+          <span class="status-dot status-live">已上线</span>
+        </div>
+        <div class="matrix-card">
+          <div class="matrix-num">06</div>
+          <div class="matrix-name">三角洲新赛季活动</div>
+          <div class="matrix-meta"><span>端外运营 · IP 联动</span></div>
+          <span class="status-dot status-live">已上线</span>
+        </div>
+        <div class="matrix-card">
+          <div class="matrix-num">07</div>
+          <div class="matrix-name">无畏契约 · 校园季</div>
+          <div class="matrix-meta"><span>端内活动</span></div>
+          <span class="status-dot status-dev">开发中</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3 · 情绪板 -->
+  <section class="page" data-label="MOODBOARD">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">02 · 01 / MOODBOARD</div>
+        <h2 class="sec-title">START 云游周报 · 视觉推导</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <h3 style="font-size:18px;color:var(--text-0);margin-bottom:8px;">从 START Logo 推导出的视觉语言</h3>
+        <p style="color:var(--text-1);font-size:14px;line-height:1.6;">START Logo <strong>×</strong> 宇宙星空背景 <strong>×</strong> 光感设计 · 品牌延续 · 会员仪式感 · 暗色基底 · 金属光泽</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="gallery-item" data-src="assets/weekly/moodboard.jpg" style="cursor:zoom-in;">
+          <img src="assets/weekly/moodboard.jpg" alt="会员周报视觉推导">
+        </div>
+        <div class="gallery-item" data-src="assets/weekly/logo%E5%BB%B6%E5%B1%95%E5%9B%BE%E5%BD%A2.png" style="cursor:zoom-in;">
+          <img src="assets/weekly/logo%E5%BB%B6%E5%B1%95%E5%9B%BE%E5%BD%A2.png" alt="Logo 延展图形">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4 · 云游周报主页面 -->
+  <section class="page" data-label="WEEKLY">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">02 · 02 / DESIGN OUTPUT</div>
+        <h2 class="sec-title">页面设计</h2>
+        <div class="sec-divider"></div>
+        <p style="color:var(--text-1);font-size:14px;line-height:1.6;margin-top:12px;">延续 3.0 金色视觉语言。以 START V 字 Logo 为视觉光源，在宇宙星空背景上叠加鎏金光束与粒子，强化会员仪式感。</p>
+      </div>
+
+      <div style="display:flex;gap:20px;align-items:center;justify-content:center;height:calc(100vh - 280px);">
+        <div class="gallery-item" data-src="assets/weekly/pc-weekly.png" style="cursor:zoom-in;height:100%;flex-shrink:1;">
+          <img src="assets/weekly/pc-weekly.png" alt="PC 主画面" style="height:100%;width:auto;max-width:100%;object-fit:contain;">
+        </div>
+        <div class="gallery-item" data-src="assets/weekly/h5-weekly.png.png" style="cursor:zoom-in;height:100%;flex-shrink:1;">
+          <img src="assets/weekly/h5-weekly.png.png" alt="H5 移动端" style="height:100%;width:auto;max-width:100%;object-fit:contain;">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 6 · 组件沉淀 -->
+  <section class="page" data-label="组件沉淀">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">02 · 03 / COMPONENT</div>
+        <h2 class="sec-title">组件沉淀</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:40px;align-items:center;">
+        <div>
+          <h3 style="font-size:20px;color:var(--text-0);margin-bottom:14px;">可复用设计资产</h3>
+          <p style="color:var(--text-1);font-size:13px;line-height:1.8;">组件可根据后续关键运营活动节点调整设计样式。</p>
+        </div>
+        <div class="gallery-item" data-src="assets/weekly/%E7%BB%84%E4%BB%B6%E6%B2%89%E6%B7%80%20(1).png" style="cursor:zoom-in;">
+          <img src="assets/weekly/%E7%BB%84%E4%BB%B6%E6%B2%89%E6%B7%80%20(1).png" alt="组件沉淀">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 6 · 运营活动（单页总览，不再拆 4 页） -->
+  <section class="page" data-label="OPERATION">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">03 / OPERATION CAMPAIGNS</div>
+        <h2 class="sec-title">端外运营活动</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div class="ops-overview">
+        <div class="ops-summary">
+          <h3>5 个双端活动 · 全部上线</h3>
+          <p>本周交付 <strong>5 个运营活动</strong>，统一采用<strong>王者荣耀世界</strong>风格。</p>
+
+          <div class="ops-count">
+            <div class="count-card">
+              <div class="count-num">5</div>
+              <div class="count-label">活动全部上线</div>
+            </div>
+            <div class="count-card">
+              <div class="count-num">10</div>
+              <div class="count-label">双端页面产出</div>
+            </div>
+            <div class="count-card">
+              <div class="count-num">4+1</div>
+              <div class="count-label">新游 · 联动</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ops-visual-ref">
+          <div class="gallery-item" data-src="assets/ops/32.png" style="cursor:zoom-in;">
+            <img src="assets/ops/32.png" alt="王者荣耀世界 · 视觉元素提取">
+          </div>
+          <div style="font-size:11px;color:var(--text-2);margin-top:8px;letter-spacing:2px;font-family:'Space Grotesk',sans-serif;">VISUAL REFERENCE · 视觉元素提取</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 7 · 新游 A -->
+  <section class="page" data-label="NGR 倒计时">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">03 · 01 / CAMPAIGN</div>
+        <h2 class="sec-title">NGR 倒计时活动</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div class="activity-detail">
+        <div class="activity-text-col">
+          <div class="activity-detail-left">
+            <div class="activity-idx">CAMPAIGN 01 / 05</div>
+            <p class="subtitle">START 云游平台新游上架，双端活动承接首批玩家拉新促活。</p>
+            <div class="status-row">
+              <span class="status-dot status-live">已上线</span>
+              <span class="tag">王者世界风</span>
+              <span class="tag">拉新促活</span>
+            </div>
+            <div class="meta-line">
+              <div class="meta-item"><div class="meta-label">TYPE</div><div class="meta-val">新游首发</div></div>
+              <div class="meta-item"><div class="meta-label">PLATFORM</div><div class="meta-val">PC + H5</div></div>
+              <div class="meta-item"><div class="meta-label">GOAL</div><div class="meta-val">拉新促活</div></div>
+            </div>
+          </div>
+
+          <div class="activity-detail-right">
+            <div class="highlight-label">DESIGN HIGHLIGHTS</div>
+            <div class="highlight-title">设计亮点</div>
+            <ul class="highlight-list">
+              <li>以<strong>王者荣耀世界风格</strong>为视觉锚点，在新游 IP 原色上嫁接东方质感</li>
+              <li>首屏主视觉强化 IP 辨识度，UI 容器统一 START 平台调性</li>
+              <li>双端栅格差异化：PC 横向铺陈 / H5 纵向折叠</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="activity-media-col">
+          <div class="gallery-item" data-src="assets/ops/A/ops-a-pc.png.jpg">
+            <img src="assets/ops/A/ops-a-pc.png.jpg" class="pc-mockup" alt="新游 A PC 端">
+          </div>
+          <div class="gallery-item" data-src="assets/ops/A/ops-a-h5.png.jpg">
+            <img src="assets/ops/A/ops-a-h5.png.jpg" class="h5-mockup" alt="新游 A H5 端">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 8 · 新游 B -->
+  <section class="page" data-label="开发红包">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">03 · 02 / CAMPAIGN</div>
+        <h2 class="sec-title">开发红包活动</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div class="activity-detail">
+        <div class="activity-text-col">
+          <div class="activity-detail-left">
+            <div class="activity-idx">CAMPAIGN 02 / 05</div>
+            <p class="subtitle">第二款新游双端活动，在统一风格下寻找差异化主视觉。</p>
+            <div class="status-row">
+              <span class="status-dot status-live">已上线</span>
+              <span class="tag">王者世界风</span>
+              <span class="tag">差异化</span>
+            </div>
+            <div class="meta-line">
+              <div class="meta-item"><div class="meta-label">TYPE</div><div class="meta-val">新游首发</div></div>
+              <div class="meta-item"><div class="meta-label">PLATFORM</div><div class="meta-val">PC + H5</div></div>
+              <div class="meta-item"><div class="meta-label">GOAL</div><div class="meta-val">拉新促活</div></div>
+            </div>
+          </div>
+
+          <div class="activity-detail-right">
+            <div class="highlight-label">DESIGN HIGHLIGHTS</div>
+            <div class="highlight-title">设计亮点</div>
+            <ul class="highlight-list">
+              <li>主角 / IP 元素在首屏主导，玩家一眼识别新游</li>
+              <li>UI 容器延续 START 系统不脱离平台视觉</li>
+              <li>色彩情绪与 A 活动形成节奏对比，避免视觉疲劳</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="activity-media-col">
+          <div class="gallery-item" data-src="assets/ops/B/ops-b-pc.png.jpg">
+            <img src="assets/ops/B/ops-b-pc.png.jpg" class="pc-mockup" alt="新游 B PC 端">
+          </div>
+          <div class="gallery-item" data-src="assets/ops/B/ops-b-h5.png.jpg">
+            <img src="assets/ops/B/ops-b-h5.png.jpg" class="h5-mockup" alt="新游 B H5 端">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 9 · 新游 C -->
+  <section class="page" data-label="PC 首发">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">03 · 03 / CAMPAIGN</div>
+        <h2 class="sec-title">PC 首发活动</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div class="activity-detail">
+        <div class="activity-text-col">
+          <div class="activity-detail-left">
+            <div class="activity-idx">CAMPAIGN 03 / 05</div>
+            <p class="subtitle">第三款新游双端活动，承接新游上架节奏的第三波流量。</p>
+            <div class="status-row">
+              <span class="status-dot status-live">已上线</span>
+              <span class="tag">王者世界风</span>
+              <span class="tag">节奏衔接</span>
+            </div>
+            <div class="meta-line">
+              <div class="meta-item"><div class="meta-label">TYPE</div><div class="meta-val">新游首发</div></div>
+              <div class="meta-item"><div class="meta-label">PLATFORM</div><div class="meta-val">PC + H5</div></div>
+              <div class="meta-item"><div class="meta-label">GOAL</div><div class="meta-val">拉新促活</div></div>
+            </div>
+          </div>
+
+          <div class="activity-detail-right">
+            <div class="highlight-label">DESIGN HIGHLIGHTS</div>
+            <div class="highlight-title">设计亮点</div>
+            <ul class="highlight-list">
+              <li>三连新游横向对比下做<strong>色彩与光感节奏差异化</strong></li>
+              <li>强化新游独立识别度，同时保持平台氛围统一</li>
+              <li>H5 首屏留白提升移动端加载观感</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="activity-media-col">
+          <div class="gallery-item" data-src="assets/ops/C/ops-c-pc.png.jpg">
+            <img src="assets/ops/C/ops-c-pc.png.jpg" class="pc-mockup" alt="新游 C PC 端">
+          </div>
+          <div class="gallery-item" data-src="assets/ops/C/ops-c-h5.png">
+            <img src="assets/ops/C/ops-c-h5.png" class="h5-mockup" alt="新游 C H5 端">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 10 · 新游 D -->
+  <section class="page" data-label="双端联动">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">03 · 04 / CAMPAIGN</div>
+        <h2 class="sec-title">双端联动上新活动</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div class="activity-detail">
+        <div class="activity-text-col">
+          <div class="activity-detail-left">
+            <div class="activity-idx">CAMPAIGN 04 / 05</div>
+            <p class="subtitle">第四款新游双端活动，延续平台运营调性同时追求差异化。</p>
+            <div class="status-row">
+              <span class="status-dot status-live">已上线</span>
+              <span class="tag">王者世界风</span>
+              <span class="tag">拉新促活</span>
+            </div>
+            <div class="meta-line">
+              <div class="meta-item"><div class="meta-label">TYPE</div><div class="meta-val">新游首发</div></div>
+              <div class="meta-item"><div class="meta-label">PLATFORM</div><div class="meta-val">PC + H5</div></div>
+              <div class="meta-item"><div class="meta-label">GOAL</div><div class="meta-val">拉新促活</div></div>
+            </div>
+          </div>
+
+          <div class="activity-detail-right">
+            <div class="highlight-label">DESIGN HIGHLIGHTS</div>
+            <div class="highlight-title">设计亮点</div>
+            <ul class="highlight-list">
+              <li>四连新游中做<strong>最后一波视觉冲击</strong>，高辨识主视觉收尾</li>
+              <li>保持 START 平台容器统一性的同时强化 IP 特色</li>
+              <li>双端布局延续前三款节奏，形成完整运营矩阵</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="activity-media-col">
+          <div class="gallery-item" data-src="assets/ops/D/ops-D-pc.jpg">
+            <img src="assets/ops/D/ops-D-pc.jpg" class="pc-mockup" alt="新游 D PC 端">
+          </div>
+          <div class="gallery-item" data-src="assets/ops/D/ops-D-h5.png">
+            <img src="assets/ops/D/ops-D-h5.png" class="h5-mockup" alt="新游 D H5 端">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 11 · 三角洲联动 -->
+  <section class="page" data-label="三角洲新赛季">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">03 · 05 / CAMPAIGN</div>
+        <h2 class="sec-title">三角洲新赛季活动</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div class="activity-detail">
+        <div class="activity-text-col">
+          <div class="activity-detail-left">
+            <div class="activity-idx">CAMPAIGN 05 / 05</div>
+            <p class="subtitle">START × 三角洲行动新赛季联动双端活动。</p>
+            <div class="status-row">
+              <span class="status-dot status-live">已上线</span>
+              <span class="tag">IP 联动</span>
+              <span class="tag">硬核军事</span>
+            </div>
+            <div class="meta-line">
+              <div class="meta-item"><div class="meta-label">TYPE</div><div class="meta-val">IP 联动</div></div>
+              <div class="meta-item"><div class="meta-label">PLATFORM</div><div class="meta-val">PC + H5</div></div>
+              <div class="meta-item"><div class="meta-label">GOAL</div><div class="meta-val">IP 带量</div></div>
+            </div>
+          </div>
+
+          <div class="activity-detail-right">
+            <div class="highlight-label">DESIGN HIGHLIGHTS</div>
+            <div class="highlight-title">设计亮点</div>
+            <ul class="highlight-list">
+              <li>联动调性平衡：<strong>IP 冷峻军事感 × 平台电竞科技感</strong></li>
+              <li>通过色彩降饱和 + 金属材质嫁接完成视觉统一</li>
+              <li>双端保留 IP 核心元素识别点，不被容器弱化</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="activity-media-col">
+          <div class="gallery-item" data-src="assets/ops/%E4%B8%89%E8%A7%92%E6%B4%B2/ops-delta-pc.jpg">
+            <img src="assets/ops/%E4%B8%89%E8%A7%92%E6%B4%B2/ops-delta-pc.jpg" class="pc-mockup" alt="三角洲 PC 端">
+          </div>
+          <div class="gallery-item" data-src="assets/ops/%E4%B8%89%E8%A7%92%E6%B4%B2/ops-delta-h5.jpg">
+            <img src="assets/ops/%E4%B8%89%E8%A7%92%E6%B4%B2/ops-delta-h5.jpg" class="h5-mockup" alt="三角洲 H5 端">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 11 · 无畏契约 -->
+  <section class="page" data-label="VALORANT">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">04 / VALORANT</div>
+        <h2 class="sec-title">无畏契约 · 周末饰品暴击</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div class="valorant-layout">
+        <div class="valorant-left">
+          <span class="valorant-tag">SCHOOL SEASON · 校园主题</span>
+          <h3>赛博校园 × FPS</h3>
+          <p><strong>AI 辅助生成教室场景</strong>，在硬核电竞调性与校园青春感之间找平衡。</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="valorant-img" data-src="assets/valorant/%E5%91%A8%E6%9C%AB%E9%A5%B0%E5%93%81%E6%9A%B4%E5%87%BB.png">
+            <img src="assets/valorant/%E5%91%A8%E6%9C%AB%E9%A5%B0%E5%93%81%E6%9A%B4%E5%87%BB.png" alt="周末饰品暴击">
+          </div>
+          <div class="gallery-item" data-src="assets/valorant/%E8%A7%86%E8%A7%89%E5%85%83%E7%B4%A0%E7%BB%84%E6%88%90.png" style="cursor:zoom-in;">
+            <img src="assets/valorant/%E8%A7%86%E8%A7%89%E5%85%83%E7%B4%A0%E7%BB%84%E6%88%90.png" alt="视觉元素组成">
+            <div style="font-size:11px;color:var(--text-2);margin-top:12px;letter-spacing:2px;font-family:'Space Grotesk',sans-serif;">VISUAL ELEMENTS · 视觉元素拆解</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 8 · 下周计划 -->
+  <section class="page" data-label="NEXT WEEK">
+    <div class="page-inner">
+      <div class="sec-head">
+        <div class="sec-num">05 / NEXT WEEK</div>
+        <h2 class="sec-title">下周计划</h2>
+        <div class="sec-divider"></div>
+      </div>
+
+      <div class="next-grid" style="grid-template-columns:repeat(2,1fr);">
+        <div class="next-col">
+          <div class="next-label">01 · ONGOING</div>
+          <h3>持续推进</h3>
+          <ul class="next-list">
+            <li>云游周报 · 视觉走查联调</li>
+            <li>周末饰品暴击 · 开发跟进</li>
+          </ul>
+        </div>
+        <div class="next-col">
+          <div class="next-label">02 · NEW</div>
+          <h3>新增项目</h3>
+          <ul class="next-list">
+            <li>FC Online 端内游戏设计</li>
+            <li>LOL 高校活动设计接入</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结尾 -->
+  <section class="page thanks-page" data-label="THANKS">
+    <div class="page-inner">
+      <div class="thanks-big">THANK YOU</div>
+      <div class="thanks-sub">Q &nbsp;&amp;&nbsp; A</div>
+      <div class="thanks-meta">
+        <div class="thanks-meta-item">DESIGNER<strong>LORENA</strong></div>
+        <div class="thanks-meta-item">DATE<strong>2026.04.24</strong></div>
+        <div class="thanks-meta-item">SCOPE<strong>DESIGN WEEKLY</strong></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-close" onclick="closeLightbox()">✕</div>
+  <img id="lightbox-img" src="" alt="" />
+</div>
+
+<script>
+  const pager = document.getElementById('pager');
+  const pages = pager.querySelectorAll('.page');
+  const total = pages.length;
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const paginationEl = document.getElementById('pagination');
+  const pgCur = document.getElementById('pg-cur');
+  const pgTotal = document.getElementById('pg-total');
+  pgTotal.textContent = String(total).padStart(2, '0');
+
+  pages.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.dataset.index = i;
+    d.dataset.label = p.dataset.label || ('P' + (i+1));
+    d.addEventListener('click', () => goTo(i));
+    paginationEl.appendChild(d);
+  });
+  const dots = paginationEl.querySelectorAll('.dot');
+
+  navLinks.forEach(l => {
+    l.addEventListener('click', () => goTo(parseInt(l.dataset.target)));
+  });
+
+  function goTo(i) {
+    pages[i].scrollIntoView({ behavior: 'smooth' });
+  }
+
+  let current = 0;
+  function setActive(i) {
+    current = i;
+    dots.forEach(d => d.classList.toggle('active', +d.dataset.index === i));
+    navLinks.forEach(l => l.classList.toggle('active', +l.dataset.target === i));
+    pgCur.textContent = String(i+1).padStart(2, '0');
+  }
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting && e.intersectionRatio > 0.5) {
+        const i = Array.from(pages).indexOf(e.target);
+        setActive(i);
+      }
+    });
+  }, { root: pager, threshold: [0.5] });
+  pages.forEach(p => io.observe(p));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      if (current < total - 1) goTo(current + 1);
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      if (current > 0) goTo(current - 1);
+    } else if (e.key === 'Home') { goTo(0); }
+    else if (e.key === 'End') { goTo(total - 1); }
+    else if (e.key === 'Escape') { closeLightbox(); }
+  });
+
+  function openLightbox(src) {
+    const lb = document.getElementById('lightbox');
+    document.getElementById('lightbox-img').src = src;
+    lb.classList.add('active');
+  }
+  function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+  document.querySelectorAll('[data-src]').forEach(el => {
+    el.addEventListener('click', () => openLightbox(el.dataset.src));
+  });
+  document.getElementById('lightbox').addEventListener('click', e => {
+    if (e.target.id === 'lightbox') closeLightbox();
+  });
+</script>
+
+</body>
+</html>
